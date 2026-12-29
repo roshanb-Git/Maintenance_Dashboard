@@ -149,6 +149,8 @@ def equipment_list(request):
         rectifiers=Count("pk", filter=Q(equipment_type="RECT")),
         total=Count("pk"),
     )
+    
+    counts["sites"] = sites.count()
 
     return render(request, "maintenance/equipment.html", {
         "equipment": items.order_by("site__name", "equipment_id"),

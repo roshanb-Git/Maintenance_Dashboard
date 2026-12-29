@@ -11,6 +11,7 @@ SERVICE_RULES = {
     "DEG": ("DEG", 9),   # DEG service every 9 months
     "AC":  ("AC", 3),    # AC service every 3 months
     "BAT": ("BAT", 4),   # Battery test every 4 months
+    "REC" : ("REC", 3)   # Rectifier routine
 }
 
 #class for sites

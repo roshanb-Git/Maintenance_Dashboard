@@ -1,0 +1,23 @@
+<div class="mb-4">
+
+    <a href="{% url 'reports' %}"
+       class="btn {% if request.resolver_match.url_name == 'reports' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Maintenance Report
+    </a>
+
+    <a href="{% url 'diesel_reports' %}"
+       class="btn {% if request.resolver_match.url_name == 'diesel_reports' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Diesel Report
+    </a>
+
+    <a href="{% url 'equipment_reports' %}"
+       class="btn {% if request.resolver_match.url_name == 'equipment_reports' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        Equipment Report
+    </a>
+
+    <a href="{% url 'daily_readings_reports' %}"
+     class="btn {% if request.resolver_match.url_name == 'daily_readings_reports' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+       Daily Readings Report
+    </a>
+
+</div>

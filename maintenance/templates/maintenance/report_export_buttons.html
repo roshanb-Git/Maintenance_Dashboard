@@ -1,0 +1,21 @@
+{% if not form.errors %}
+
+<div class="d-flex justify-content-end gap-2 mb-3">
+
+    <a href="?{{ filter_query }}&amp;export=excel"
+       class="btn btn-success">
+
+        Export Excel
+
+    </a>
+
+    <a href="?{{ filter_query }}&amp;export=pdf"
+       class="btn btn-danger">
+
+        Export PDF
+
+    </a>
+
+</div>
+
+{% endif %}

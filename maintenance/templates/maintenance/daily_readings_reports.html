@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3 class="mb-4">Daily Readings Reports</h3>
+
+{% include "maintenance/report_nav.html" %}
+{% include "maintenance/report_export_buttons.html" %}
+
+<div class="card p-3 mb-4">
+
+    <form method="get">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-4">
+                <label class="form-label">Site</label>
+                {{ form.site }}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">From Date</label>
+                {{ form.date_from }}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">To Date</label>
+                {{ form.date_to }}
+            </div>
+
+            <div class="col-md-2">
+
+                <button class="btn btn-primary">
+                    Filter
+                </button>
+
+                <a href="{% url 'daily_readings_reports' %}"
+                   class="btn btn-secondary">
+                    Reset
+                </a>
+
+            </div>
+
+        </div>
+
+        {% if form.errors %}
+
+            <div class="alert alert-danger mt-3">
+                {{ form.errors }}
+            </div>
+
+        {% endif %}
+
+    </form>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+
+        <div class="card stat-card p-3">
+
+            <h6>Total Readings</h6>
+            <h2>{{ stats.total }}</h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <div class="card stat-card p-3">
+
+            <h6>Generators With Readings</h6>
+
+            <h2 class="text-success">
+                {{ stats.generator_count }}
+            </h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card p-3">
+
+    <h5 class="mb-3">Daily Readings History</h5>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Generator</th>
+                    <th>Site</th>
+                    <th>Date</th>
+                    <th>Running Hours</th>
+                    <th>Water Level Check</th>
+                    <th>Oil Level Check</th>
+                    <th>Battery Voltage (V)</th>
+                    <th>Recorded By</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in page %}
+
+                <tr>
+
+                    <td>{{ record.equipment.equipment_id }}</td>
+
+                    <td>{{ record.equipment.site.name }}</td>
+
+                    <td>{{ record.reading_date }}</td>
+
+                    <td>{{ record.running_hours }} h</td>
+
+                    <td>
+
+                        {% if record.water_level_checked %}
+
+                            <span class="badge bg-success">
+                                Checked
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+                                Not Checked
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if record.oil_level_checked %}
+
+                            <span class="badge bg-success">
+                                Checked
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+                                Not Checked
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ record.battery_voltage|default_if_none:"-" }}
+                    </td>
+
+                    <td>{{ record.recorded_by.username }}</td>
+
+                    <td>{{ record.remarks|default:"-" }}</td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="9"
+                        class="text-center text-muted">
+
+                        No daily readings found.
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+
+        {% if page.has_previous %}
+
+            <a class="btn btn-outline-primary"
+               href="?{{ filter_query }}&amp;page={{ page.previous_page_number }}">
+                Previous
+            </a>
+
+        {% else %}
+            <span></span>
+        {% endif %}
+
+        <span>
+            Page {{ page.number }} of
+            {{ page.paginator.num_pages }}
+        </span>
+
+        {% if page.has_next %}
+
+            <a class="btn btn-outline-primary"
+               href="?{{ filter_query }}&amp;page={{ page.next_page_number }}">
+                Next
+            </a>
+
+        {% else %}
+            <span></span>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

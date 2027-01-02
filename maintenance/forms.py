@@ -2,7 +2,7 @@
 from django import forms
 from django.utils import timezone
 
-from .models import MaintenanceHistory, DieselFilling, DailyReading, Equipment
+from .models import Site, Equipment, MaintenanceHistory, DieselFilling, DailyReading
 
 
 YES_NO = [(True, "Yes"), (False, "No")]
@@ -166,3 +166,111 @@ class EquipmentForm(forms.ModelForm):
                 field.widget.attrs["class"] = "form-select"
             else:
                 field.widget.attrs["class"] = "form-control"
+
+
+
+#---------------------------------------------------------------------
+#Report Generation
+#---------------------------------------------------------------------
+# =====================================
+# COMMON REPORT FILTER FORM
+# =====================================
+
+class ReportSiteFilterForm(forms.Form):
+
+    site = forms.ModelChoiceField(
+        queryset=Site.objects.none(),
+        required=False,
+        empty_label="All Sites",
+        widget=forms.Select(
+            attrs={"class": "form-select"}
+        )
+    )
+
+    def __init__(self, *args, sites, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields["site"].queryset = sites
+
+
+# =====================================
+# COMMON DATE RANGE FILTER
+# =====================================
+
+class DateRangeReportForm(ReportSiteFilterForm):
+
+    date_from = forms.DateField(
+        widget=forms.DateInput(
+            format="%Y-%m-%d",
+            attrs={
+                "type": "date",
+                "class": "form-control"
+            }
+        )
+    )
+
+    date_to = forms.DateField(
+        widget=forms.DateInput(
+            format="%Y-%m-%d",
+            attrs={
+                "type": "date",
+                "class": "form-control"
+            }
+        )
+    )
+
+    def clean(self):
+
+        cleaned_data = super().clean()
+
+        date_from = cleaned_data.get("date_from")
+        date_to = cleaned_data.get("date_to")
+
+        if date_from and date_to:
+
+            if date_from > date_to:
+
+                self.add_error(
+                    "date_to",
+                    "Invalid date range."
+                )
+
+        return cleaned_data
+
+
+# =====================================
+# MAINTENANCE REPORT FILTER
+# =====================================
+
+class MaintenanceReportFilterForm(DateRangeReportForm):
+
+    status = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "All Statuses"),
+            ("on_time", "On Time"),
+            ("late", "Late"),
+        ],
+        widget=forms.Select(
+            attrs={"class": "form-select"}
+        )
+    )
+
+
+# =====================================
+# EQUIPMENT REPORT FILTER
+# =====================================
+
+class EquipmentReportFilterForm(ReportSiteFilterForm):
+
+    eq_type = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "All Equipment Types"),
+            *Equipment.TYPES
+        ],
+        widget=forms.Select(
+            attrs={"class": "form-select"}
+        )
+    )
